@@ -1,15 +1,18 @@
 # =============================================================
 # application-test.yml — Perfil de Testes Automatizados
-# Usa H2 em modo PostgreSQL com Flyway + Hibernate ddl-auto=validate
-# para validar migrations e mapeamento JPA sem depender de banco externo.
+# Padrão: H2 em memória no modo PostgreSQL, com Flyway + Hibernate
+# ddl-auto=validate, para validar migrations e mapeamento JPA sem
+# depender de banco externo.
+# A CI pode sobrescrever as variáveis abaixo para executar a mesma
+# suíte contra um PostgreSQL 16 real (job backend-postgres).
 # =============================================================
 
 spring:
   datasource:
-    url: jdbc:h2:mem:gestao_obras_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    url: "${DB_URL:jdbc:h2:mem:gestao_obras_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1}"
+    driver-class-name: "${DB_DRIVER:org.h2.Driver}"
+    username: "${DB_USERNAME:sa}"
+    password: "${DB_PASSWORD:}"
 
   jpa:
     hibernate:
