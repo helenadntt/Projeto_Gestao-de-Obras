@@ -1,5 +1,7 @@
 # 🏗️ Gestão de Obras
 
+[![CI - Gestão de Obras](https://github.com/helenadntt/Projeto_Gestao-de-Obras/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/helenadntt/Projeto_Gestao-de-Obras/actions/workflows/ci.yml)
+
 Sistema web Full Stack para gerenciamento operacional e controle financeiro de obras de construção civil, desenvolvido como projeto extensionista com foco em Engenharia de Software, APIs RESTful, modelagem relacional e integração entre frontend e backend.
 
 ---
