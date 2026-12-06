@@ -23,6 +23,16 @@ spring:
     enabled: true
     clean-disabled: false
 
+app:
+  security:
+    jwt-secret: segredo-de-teste-com-mais-de-32-caracteres-ok
+    admin-email: admin@teste.local
+    admin-password: senha-admin-teste
+  storage:
+    local-dir: ${java.io.tmpdir}/gestao-obras-test-uploads
+  ai:
+    gemini-api-key: ""
+
 logging:
   level:
     root: WARN

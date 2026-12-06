@@ -54,6 +54,12 @@ spring:
     default-property-inclusion: non_null
     time-zone: UTC
 
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 15MB
+      max-request-size: 20MB
+
 server:
   port: ${SERVER_PORT:8080}
   servlet:
@@ -81,12 +87,35 @@ springdoc:
     try-it-out-enabled: true
 
 app:
+  security:
+    # Obrigatório em produção: segredo aleatório com 32+ caracteres (openssl rand -base64 48)
+    jwt-secret: ${JWT_SECRET:}
+    jwt-validade: ${JWT_VALIDADE:PT8H}
+    # Primeiro ADMIN, criado apenas se não houver nenhum usuário. Sem senha, uma é gerada e exibida no log.
+    admin-email: ${ADMIN_EMAIL:admin@gestaoobras.local}
+    admin-password: ${ADMIN_PASSWORD:}
+    admin-nome: ${ADMIN_NOME:Administrador}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
   alertas:
     dias-prazo-proximo: 7
     percentual-orcamento-risco: 80
     diferenca-avanco: 20
+  storage:
+    # "local" (disco/volume Docker) ou "s3" (Cloudflare R2, AWS S3, MinIO) — use "s3" em hosts com disco efêmero
+    type: ${STORAGE_TYPE:local}
+    local-dir: ${STORAGE_LOCAL_DIR:./uploads}
+    s3:
+      endpoint: ${S3_ENDPOINT:}
+      region: ${S3_REGION:auto}
+      bucket: ${S3_BUCKET:}
+      access-key: ${S3_ACCESS_KEY:}
+      secret-key: ${S3_SECRET_KEY:}
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-2.5-flash}
+    # Tempo máximo de cada chamada ao provedor (há até 3 tentativas em erros transitórios)
+    timeout: ${AI_TIMEOUT:PT45S}
 
 logging:
   level:

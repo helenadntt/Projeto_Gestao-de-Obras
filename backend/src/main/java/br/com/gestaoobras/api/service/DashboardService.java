@@ -6,6 +6,7 @@ import br.com.gestaoobras.api.domain.enums.StatusPagamento;
 import br.com.gestaoobras.api.domain.enums.TipoLancamento;
 import br.com.gestaoobras.api.dto.dashboard.AlertaObraDTO;
 import br.com.gestaoobras.api.dto.dashboard.DashboardResumoResponseDTO;
+import br.com.gestaoobras.api.dto.dashboard.FluxoMensalDTO;
 import br.com.gestaoobras.api.dto.dashboard.GastoPorCentroCustoDTO;
 import br.com.gestaoobras.api.repository.LancamentoFinanceiroRepository;
 import br.com.gestaoobras.api.repository.ObraRepository;
@@ -15,6 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -26,7 +32,10 @@ public class DashboardService {
 
     private final ObraRepository obraRepository;
     private final LancamentoFinanceiroRepository lancamentoRepository;
+    private static final int MESES_FLUXO = 6;
+
     private final AlertaService alertaService;
+    private final Clock clock;
 
     @Transactional(readOnly = true)
     public DashboardResumoResponseDTO obterResumoGeral() {
@@ -91,7 +100,30 @@ public class DashboardService {
                 saldoRealizadoGeral,
                 saldoProjetadoGeral,
                 despesasPorCentroCusto,
-                alertas
+                alertas,
+                calcularFluxoMensal()
         );
+    }
+
+    private List<FluxoMensalDTO> calcularFluxoMensal() {
+        YearMonth atual = YearMonth.now(clock);
+        YearMonth primeiro = atual.minusMonths(MESES_FLUXO - 1L);
+        Map<YearMonth, BigDecimal[]> porMes = new LinkedHashMap<>();
+        for (int i = 0; i < MESES_FLUXO; i++) {
+            porMes.put(primeiro.plusMonths(i), new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+        }
+        LocalDate inicio = primeiro.atDay(1);
+        for (Object[] row : lancamentoRepository.sumPorMesETipoDesde(inicio)) {
+            YearMonth mes = YearMonth.of(((Number) row[0]).intValue(), ((Number) row[1]).intValue());
+            BigDecimal[] valores = porMes.get(mes);
+            if (valores == null) {
+                continue; // competências futuras ficam fora da janela
+            }
+            int idx = row[2] == TipoLancamento.RECEITA ? 0 : 1;
+            valores[idx] = valores[idx].add((BigDecimal) row[3]);
+        }
+        List<FluxoMensalDTO> fluxo = new ArrayList<>();
+        porMes.forEach((mes, v) -> fluxo.add(new FluxoMensalDTO(mes.toString(), v[0], v[1])));
+        return fluxo;
     }
 }

@@ -110,6 +110,16 @@ public interface LancamentoFinanceiroRepository
             """)
     List<Object[]> sumDespesasPagasAgrupadasPorObra();
 
+    @Query("""
+            SELECT EXTRACT(YEAR FROM l.dataCompetencia), EXTRACT(MONTH FROM l.dataCompetencia),
+                   l.tipo, COALESCE(SUM(l.valor), 0)
+            FROM LancamentoFinanceiro l
+            WHERE l.statusPagamento <> br.com.gestaoobras.api.domain.enums.StatusPagamento.CANCELADO
+              AND l.dataCompetencia >= :inicio
+            GROUP BY EXTRACT(YEAR FROM l.dataCompetencia), EXTRACT(MONTH FROM l.dataCompetencia), l.tipo
+            """)
+    List<Object[]> sumPorMesETipoDesde(@Param("inicio") java.time.LocalDate inicio);
+
     @Modifying
     @Query("UPDATE LancamentoFinanceiro l SET l.centroCusto = NULL WHERE l.centroCusto.id = :centroCustoId")
     void desvincularCentroCusto(@Param("centroCustoId") Long centroCustoId);

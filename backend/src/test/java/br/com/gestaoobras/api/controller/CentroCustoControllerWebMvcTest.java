@@ -1,5 +1,6 @@
 package br.com.gestaoobras.api.controller;
 
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import br.com.gestaoobras.api.dto.centrocusto.CentroCustoRequestDTO;
 import br.com.gestaoobras.api.dto.centrocusto.CentroCustoResponseDTO;
 import br.com.gestaoobras.api.exception.ResourceNotFoundException;
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CentroCustoController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class CentroCustoControllerWebMvcTest {
 
     @Autowired

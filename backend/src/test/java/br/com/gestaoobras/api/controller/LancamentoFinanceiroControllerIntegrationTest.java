@@ -1,5 +1,6 @@
 package br.com.gestaoobras.api.controller;
 
+import br.com.gestaoobras.api.support.ComUsuario;
 import br.com.gestaoobras.api.domain.entity.CentroCusto;
 import br.com.gestaoobras.api.domain.entity.Obra;
 import br.com.gestaoobras.api.domain.enums.StatusObra;
@@ -37,6 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@ComUsuario
 class LancamentoFinanceiroControllerIntegrationTest {
 
     @Autowired

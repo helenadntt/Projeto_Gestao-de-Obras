@@ -1,4 +1,5 @@
-import type { StatusObra, StatusPagamento, TipoLancamento } from "@/types/api";
+import type { Tom } from "@/components/ui/Badge";
+import type { StatusObra, StatusPagamento, TipoAlerta, TipoLancamento } from "@/types/api";
 
 const brlFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -28,12 +29,12 @@ export const STATUS_OBRA_LABELS: Record<StatusObra, string> = {
   CANCELADA: "Cancelada",
 };
 
-export const STATUS_OBRA_STYLES: Record<StatusObra, string> = {
-  PLANEJAMENTO: "bg-sky-100 text-sky-800 border-sky-200",
-  EM_ANDAMENTO: "bg-amber-100 text-amber-800 border-amber-200",
-  PARALISADA: "bg-rose-100 text-rose-800 border-rose-200",
-  CONCLUIDA: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  CANCELADA: "bg-slate-200 text-slate-700 border-slate-300",
+export const STATUS_OBRA_TONS: Record<StatusObra, Tom> = {
+  PLANEJAMENTO: "info",
+  EM_ANDAMENTO: "marca",
+  PARALISADA: "alerta",
+  CONCLUIDA: "sucesso",
+  CANCELADA: "neutro",
 };
 
 export const STATUS_PAGAMENTO_LABELS: Record<StatusPagamento, string> = {
@@ -42,10 +43,10 @@ export const STATUS_PAGAMENTO_LABELS: Record<StatusPagamento, string> = {
   CANCELADO: "Cancelado",
 };
 
-export const STATUS_PAGAMENTO_STYLES: Record<StatusPagamento, string> = {
-  PENDENTE: "bg-amber-100 text-amber-800 border-amber-200",
-  PAGO: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  CANCELADO: "bg-slate-200 text-slate-600 border-slate-300",
+export const STATUS_PAGAMENTO_TONS: Record<StatusPagamento, Tom> = {
+  PENDENTE: "alerta",
+  PAGO: "sucesso",
+  CANCELADO: "neutro",
 };
 
 export const TIPO_LANCAMENTO_LABELS: Record<TipoLancamento, string> = {
@@ -60,3 +61,37 @@ export const ALL_STATUS_OBRA: StatusObra[] = [
   "CONCLUIDA",
   "CANCELADA",
 ];
+
+export const TIPO_ALERTA_LABELS: Record<TipoAlerta, string> = {
+  PRAZO_VENCIDO: "Prazo vencido",
+  ORCAMENTO_ESTOURADO: "Orçamento estourado",
+  PRAZO_PROXIMO: "Prazo próximo",
+  ORCAMENTO_EM_RISCO: "Orçamento em risco",
+  AVANCO_DEFASADO: "Avanço defasado",
+};
+
+const compacto = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });
+
+/** "1,2 mi" — eixos de gráfico (o contexto já indica que é moeda). */
+export function formatCompact(value: number | undefined | null): string {
+  return compacto.format(Number(value ?? 0));
+}
+
+/** "R$ 1,2 mi" — para espaços estreitos. */
+export function formatCurrencyCompact(value: number | undefined | null): string {
+  return `R$ ${compacto.format(Number(value ?? 0))}`;
+}
+
+/** "2026-03" → "mar/26" */
+export function formatMesCurto(yyyyMm: string): string {
+  const [ano, mes] = yyyyMm.split("-").map(Number);
+  if (!ano || !mes) return yyyyMm;
+  const nome = new Date(ano, mes - 1, 1).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+  return `${nome}/${String(ano).slice(2)}`;
+}
+
+/** Data local de hoje no formato do input date (AAAA-MM-DD), sem deslocamento de fuso. */
+export function hojeIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

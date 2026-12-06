@@ -1,5 +1,6 @@
 package br.com.gestaoobras.api.controller;
 
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import br.com.gestaoobras.api.domain.enums.StatusObra;
 import br.com.gestaoobras.api.dto.dashboard.DashboardResumoResponseDTO;
 import br.com.gestaoobras.api.service.DashboardService;
@@ -20,6 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(DashboardController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class DashboardControllerWebMvcTest {
 
     @Autowired
@@ -41,6 +43,7 @@ class DashboardControllerWebMvcTest {
                 BigDecimal.ZERO,
                 new BigDecimal("50000.00"),
                 new BigDecimal("50000.00"),
+                List.of(),
                 List.of(),
                 List.of()
         );

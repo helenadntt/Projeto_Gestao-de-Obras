@@ -1,9 +1,10 @@
 "use client";
 
+import { invalidarDadosOperacionais } from "@/hooks/useApiQuery";
 import { useEffect, useState } from "react";
-import { ErrorBanner, Modal } from "@/components/ui/Common";
+import { ErrorBanner, Modal } from "@/components/ui";
 import { ALL_STATUS_OBRA, STATUS_OBRA_LABELS } from "@/lib/format";
-import { api, ApiClientError } from "@/services/api";
+import { api, ApiClientError } from "@/lib/api";
 import type { ObraRequest, ObraResponse, StatusObra } from "@/types/api";
 
 interface Props {
@@ -89,6 +90,7 @@ export function ObraFormModal({ open, obra, onClose, onSaved }: Props) {
       } else {
         await api.obras.criar(payload);
       }
+      invalidarDadosOperacionais();
       onSaved();
       onClose();
     } catch (err) {

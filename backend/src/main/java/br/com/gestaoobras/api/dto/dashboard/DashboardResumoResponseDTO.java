@@ -18,5 +18,6 @@ public record DashboardResumoResponseDTO(
         BigDecimal saldoRealizadoGeral,
         BigDecimal saldoProjetadoGeral,
         List<GastoPorCentroCustoDTO> despesasPorCentroCusto,
-        List<AlertaObraDTO> alertasObras
+        List<AlertaObraDTO> alertasObras,
+        List<FluxoMensalDTO> fluxoMensal
 ) {}

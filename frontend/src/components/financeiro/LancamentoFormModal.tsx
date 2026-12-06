@@ -1,8 +1,9 @@
 "use client";
 
+import { invalidarDadosOperacionais } from "@/hooks/useApiQuery";
 import { useEffect, useState } from "react";
-import { ErrorBanner, Modal } from "@/components/ui/Common";
-import { api, ApiClientError } from "@/services/api";
+import { ErrorBanner, Modal } from "@/components/ui";
+import { api, ApiClientError } from "@/lib/api";
 import type {
   CentroCustoResponse,
   LancamentoRequest,
@@ -107,6 +108,7 @@ export function LancamentoFormModal({
       } else {
         await api.lancamentos.criar(payload);
       }
+      invalidarDadosOperacionais();
       onSaved();
       onClose();
     } catch (err) {

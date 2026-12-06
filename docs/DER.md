@@ -1,6 +1,6 @@
 # 🗄️ Modelagem de Dados (DER) & Migrations Flyway
 
-Este documento descreve o modelo relacional do banco de dados **PostgreSQL** do sistema **Gestão de Obras** e a estratégia de versionamento de schema com **Flyway**.
+Este documento descreve o modelo relacional do banco de dados **PostgreSQL** do sistema **Gestão de Obras** e as migrations versionadas via **Flyway**.
 
 ---
 
@@ -8,8 +8,60 @@ Este documento descreve o modelo relacional do banco de dados **PostgreSQL** do 
 
 ```mermaid
 erDiagram
-    OBRAS ||--o{ LANCAMENTOS_FINANCEIROS : "possui (ON DELETE CASCADE)"
-    CENTROS_CUSTO ||--o{ LANCAMENTOS_FINANCEIROS : "classifica (ON DELETE SET NULL)"
+    OBRAS ||--o{ LANCAMENTOS_FINANCEIROS : "possui (ON DELETE RESTRICT)"
+    CENTROS_CUSTO ||--o{ LANCAMENTOS_FINANCEIROS : "classifica (ON DELETE RESTRICT)"
+    OBRAS ||--o{ DOCUMENTOS_OBRA : "armazena (ON DELETE CASCADE)"
+    LANCAMENTOS_FINANCEIROS |o--o{ DOCUMENTOS_OBRA : "comprova (ON DELETE SET NULL)"
+    USUARIOS ||--o{ CHAT_CONVERSAS : "conversa (ON DELETE CASCADE)"
+    CHAT_CONVERSAS ||--o{ CHAT_MENSAGENS : "contém (ON DELETE CASCADE)"
+    CHAT_CONVERSAS ||--o{ CHAT_ACOES : "propõe (ON DELETE CASCADE)"
+    USUARIOS ||--o{ CHAT_ACOES : "confirma (ON DELETE CASCADE)"
+
+    USUARIOS {
+        BIGSERIAL id PK
+        VARCHAR(120) nome "NOT NULL"
+        VARCHAR(160) email "NOT NULL UNIQUE"
+        VARCHAR(100) senha_hash "BCrypt"
+        VARCHAR(20) perfil "ADMIN | USUARIO"
+        BOOLEAN ativo "NOT NULL DEFAULT TRUE"
+        TIMESTAMPTZ credenciais_alteradas_em "tokens anteriores são rejeitados"
+        TIMESTAMPTZ ultimo_login_em
+    }
+
+    CONFIGURACAO_APARENCIA {
+        BIGINT id PK "CHECK id = 1 (registro único)"
+        VARCHAR(120) nome_empresa
+        VARCHAR(7) cor_primaria "#RRGGBB"
+        VARCHAR(10) tema_padrao "CLARO | ESCURO | SISTEMA"
+        VARCHAR(500) logo_storage_key
+        VARCHAR(100) logo_mime_type
+    }
+
+    CHAT_CONVERSAS {
+        BIGSERIAL id PK
+        BIGINT usuario_id FK
+        VARCHAR(120) titulo
+        TIMESTAMPTZ updated_at "índice (usuario_id, updated_at)"
+    }
+
+    CHAT_MENSAGENS {
+        BIGSERIAL id PK
+        BIGINT conversa_id FK
+        VARCHAR(20) papel "USUARIO | ASSISTENTE"
+        TEXT conteudo
+        TEXT metadados_json "ações, navegação, fontes, ferramentas"
+    }
+
+    CHAT_ACOES {
+        BIGSERIAL id PK
+        BIGINT conversa_id FK
+        BIGINT usuario_id FK
+        VARCHAR(60) ferramenta
+        TEXT resumo "gerado pelo servidor"
+        TEXT argumentos_json "congelados na proposta"
+        VARCHAR(20) status "PENDENTE | EXECUTANDO | EXECUTADA | CANCELADA | FALHOU | EXPIRADA"
+        TIMESTAMPTZ expira_em "15 minutos"
+    }
 
     OBRAS {
         BIGSERIAL id PK
@@ -51,50 +103,49 @@ erDiagram
         TIMESTAMPTZ created_at "NOT NULL"
         TIMESTAMPTZ updated_at "NOT NULL"
     }
+
+    DOCUMENTOS_OBRA {
+        BIGSERIAL id PK
+        BIGINT obra_id FK "NOT NULL"
+        BIGINT lancamento_id FK "NULLABLE"
+        VARCHAR(30) tipo_documento "NOTA_FISCAL | CONTRATO | ORCAMENTO | BOLETO | ALVARA | ART_RRT | RECIBO | OUTROS"
+        VARCHAR(255) nome_original "NOT NULL"
+        VARCHAR(100) mime_type "NOT NULL"
+        BIGINT tamanho_bytes "NOT NULL"
+        VARCHAR(500) storage_key "NOT NULL UNIQUE"
+        VARCHAR(100) numero_documento
+        VARCHAR(60) chave_acesso_nfe
+        VARCHAR(200) fornecedor_nome
+        VARCHAR(20) fornecedor_cnpj
+        NUMERIC(15_2) valor_extraido
+        DATE data_emissao
+        TEXT metadados_json
+        VARCHAR(30) status_processamento "PROCESSADO | REVISAO_PENDENTE | ERRO"
+        BOOLEAN visivel_cliente "NOT NULL DEFAULT FALSE"
+        TIMESTAMPTZ created_at "NOT NULL"
+        TIMESTAMPTZ updated_at "NOT NULL"
+    }
 ```
 
 ---
 
-## 2. Dicionário de Dados
+## 2. Histórico de Migrations (Flyway)
 
-### Tabela `obras`
-Armazena o cadastro central de cada obra de construção civil.
-- **Constraints de integridade:**
-  - `chk_obras_status`: valores permitidos `PLANEJAMENTO`, `EM_ANDAMENTO`, `PARALISADA`, `CONCLUIDA`, `CANCELADA`.
-  - `chk_obras_datas`: `previsao_fim >= data_inicio`.
-  - `chk_obras_data_conclusao`: `data_conclusao IS NULL OR data_conclusao >= data_inicio`.
-  - `chk_obras_orcamento`: `orcamento_previsto >= 0`.
-  - `chk_obras_progresso`: `progresso_percentual BETWEEN 0 AND 100`.
-- **Índices:** `idx_obras_status`, `idx_obras_cliente`, `idx_obras_data_inicio`.
+Localização: `backend/src/main/resources/db/migration/` (`spring.jpa.hibernate.ddl-auto=validate`).
 
-### Tabela `centros_custo`
-Categoriza receitas e despesas para análise gerencial e gráficos do dashboard.
-- **Seed inicial (aplicado na `V1`):**
-  1. `Materiais de Construção`
-  2. `Mão de Obra`
-  3. `Equipamentos & Maquinário`
-  4. `Projetos & Licenças`
-  5. `Serviços Terceirizados`
-  6. `Aporte / Receita de Cliente`
+| Versão | Arquivo | Descrição |
+|---|---|---|
+| **V1** | `V1__create_initial_schema.sql` | Cria tabelas `obras`, `centros_custo` (com 6 centros padrão) e `lancamentos_financeiros`, constraints e índices. |
+| **V2** | `V2__alter_lancamentos_fks_to_restrict.sql` | Altera FKs de `lancamentos_financeiros` para `ON DELETE RESTRICT`, prevenindo exclusão acidental de obras ou centros de custo com histórico financeiro. |
+| **V3** | `V3__create_documentos_obra.sql` | Cria tabela `documentos_obra` para armazenamento de notas fiscais e documentos extras com metadados extraídos, vínculo opcional a lançamentos e flag `visivel_cliente`. |
 
-### Tabela `lancamentos_financeiros`
-Registra todas as movimentações financeiras de entrada (`RECEITA`) e saída (`DESPESA`).
-- **Relacionamentos:**
-  - `fk_lancamentos_obra` → `obras(id)` com `ON DELETE CASCADE` (excluir a obra remove seus lançamentos).
-  - `fk_lancamentos_centro_custo` → `centros_custo(id)` com `ON DELETE SET NULL` (excluir um centro de custo mantém o histórico financeiro intacto).
-- **Constraints de integridade:**
-  - `chk_lancamento_tipo`: `RECEITA` ou `DESPESA`.
-  - `chk_lancamento_status`: `PENDENTE`, `PAGO` ou `CANCELADO`.
-  - `chk_lancamento_valor`: `valor > 0`.
-- **Índices:** `idx_lancamentos_obra_id`, `idx_lancamentos_centro_custo_id`, `idx_lancamentos_tipo`, `idx_lancamentos_status_pagamento`, `idx_lancamentos_obra_competencia (obra_id, data_competencia DESC)`.
 
 ---
 
-## 3. Fluxo de Migrations (Flyway)
+## Migrations V4–V6 (v3.0)
 
-O projeto utiliza **Flyway** como única fonte de verdade do schema (`spring.jpa.hibernate.ddl-auto=validate`):
-
-1. **Localização:** `backend/src/main/resources/db/migration/`
-2. **Convenção de nomenclatura:** `V<versao>__<descricao_em_snake_case>.sql` (ex.: `V1__create_initial_schema.sql`).
-3. **Regra de imutabilidade:** Migrations já aplicadas em ambiente compartilhado nunca devem ser alteradas; evoluções de schema devem ser adicionadas como novas versões (`V2__...`, `V3__...`).
-4. **Validação automática:** Ao iniciar a aplicação (ou rodar os testes automatizados), o Flyway aplica migrations pendentes e o Hibernate valida todas as entidades JPA contra o schema real do banco.
+| Versão | Arquivo | Conteúdo |
+|---|---|---|
+| V4 | `V4__create_configuracao_aparencia.sql` | Identidade visual da empresa (registro único) |
+| V5 | `V5__create_usuarios.sql` | Usuários e perfis; senhas só como hash BCrypt |
+| V6 | `V6__create_chat_assistente.sql` | Conversas, mensagens e ações do assistente, com cascata a partir do usuário (excluir o usuário apaga seu histórico) |

@@ -1,5 +1,6 @@
 package br.com.gestaoobras.api.controller;
 
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import br.com.gestaoobras.api.config.PageableConfig;
 import br.com.gestaoobras.api.dto.obra.ObraRequestDTO;
 import br.com.gestaoobras.api.service.LancamentoFinanceiroService;
@@ -32,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ObraController.class)
+@AutoConfigureMockMvc(addFilters = false)
 @ImportAutoConfiguration(SpringDataWebAutoConfiguration.class)
 @Import(PageableConfig.class)
 class ObraControllerWebMvcTest {

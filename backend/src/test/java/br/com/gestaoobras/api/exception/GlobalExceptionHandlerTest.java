@@ -1,5 +1,6 @@
 package br.com.gestaoobras.api.exception;
 
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import br.com.gestaoobras.api.controller.ObraController;
 import br.com.gestaoobras.api.service.LancamentoFinanceiroService;
 import br.com.gestaoobras.api.service.ObraService;
@@ -26,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ObraController.class)
+@AutoConfigureMockMvc(addFilters = false)
 @Import(GlobalExceptionHandler.class)
 class GlobalExceptionHandlerTest {
 

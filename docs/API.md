@@ -1,9 +1,29 @@
-# 🌐 Referência Rápida da API REST
+# 🌐 Referência Rápida da API REST (v3.0)
 
 - **Base URL local:** `http://localhost:8080/api`
 - **Swagger UI (Interativo):** `http://localhost:8080/api/swagger-ui.html`
 - **OpenAPI JSON:** `http://localhost:8080/api/v3/api-docs`
 - **Healthcheck:** `http://localhost:8080/api/actuator/health`
+
+## Autenticação
+
+Todas as rotas exigem `Authorization: Bearer <token>`, **exceto**: `POST /auth/login`, `GET /configuracoes/aparencia`, `GET /configuracoes/aparencia/logo`, `/actuator/health` e a documentação OpenAPI.
+
+Erros seguem sempre o formato `{ timestamp, status, error, message, path, fieldErrors }`. Toda resposta traz `X-Request-Id`.
+
+| Código | Quando |
+|---|---|
+| `401` | Sem token, token inválido/expirado, usuário desativado ou senha trocada depois da emissão do token |
+| `403` | Perfil sem permissão (rotas de ADMIN) |
+| `429` | Limite de tentativas (login: 5/e-mail e 20/IP em 5 min; assistente: 15/min e 300/dia por usuário). Header `Retry-After` |
+
+Rotas exclusivas de **ADMIN**: `/usuarios/**`, escrita em `/configuracoes/**`, `DELETE /obras/{id}` e `DELETE /centros-custo/{id}`.
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `/api/auth/login` | `{ email, senha }` → `{ token, expiraEm, usuario }` |
+| `GET` | `/api/auth/me` | Dados do usuário autenticado |
+| `PUT` | `/api/auth/senha` | `{ senhaAtual, novaSenha }` → novo token; encerra as outras sessões |
 
 ---
 
@@ -12,97 +32,108 @@
 | Método | Endpoint | Descrição | Status |
 |---|---|---|---|
 | `GET` | `/api/obras` | Lista obras paginadas (`status`, `busca`, `page`, `size`, `sort`) | `200 OK` |
-| `GET` | `/api/obras/{id}` | Retorna detalhes da obra + dias restantes + resumo financeiro | `200 OK` |
-| `GET` | `/api/obras/{id}/resumo-financeiro` | Retorna totalizadores financeiros e gastos por centro de custo da obra | `200 OK` |
-| `GET` | `/api/obras/{id}/lancamentos` | Lista lançamentos financeiros vinculados à obra (`tipo`, `statusPagamento`) | `200 OK` |
+| `GET` | `/api/obras/{id}` | Detalhes da obra + dias restantes + resumo financeiro | `200 OK` |
+| `GET` | `/api/obras/{id}/resumo-financeiro` | Totalizadores financeiros e gastos por centro de custo | `200 OK` |
+| `GET` | `/api/obras/{id}/lancamentos` | Lançamentos financeiros vinculados à obra | `200 OK` |
 | `POST` | `/api/obras` | Cadastra nova obra | `201 Created` |
 | `PUT` | `/api/obras/{id}` | Atualiza todos os dados da obra | `200 OK` |
 | `PATCH` | `/api/obras/{id}/status` | Atualiza status, progresso percentual e data de conclusão | `200 OK` |
-| `DELETE` | `/api/obras/{id}` | Exclui a obra e seus lançamentos em cascata | `204 No Content` |
+| `DELETE` | `/api/obras/{id}` | Exclui obra (**ADMIN**; `409` se possuir lançamentos) | `204 No Content` |
 
-### Exemplo — `POST /api/obras`
+---
+
+## 2. Centros de Custo (`/api/centros-custo`) e Lançamentos (`/api/lancamentos`)
+
+| Método | Endpoint | Descrição | Status |
+|---|---|---|---|
+| `GET / POST` | `/api/centros-custo` | Listar (`apenasAtivos`) / criar centro de custo | `200` / `201` |
+| `GET / PUT / DELETE` | `/api/centros-custo/{id}` | Buscar / atualizar / excluir centro de custo | `200` / `204` |
+| `GET / POST` | `/api/lancamentos` | Listar paginado com filtros / registrar lançamento | `200` / `201` |
+| `GET / PUT / DELETE` | `/api/lancamentos/{id}` | Buscar / atualizar / excluir lançamento | `200` / `204` |
+| `PATCH` | `/api/lancamentos/{id}/pagamento` | Atualizar status (`PENDENTE`, `PAGO`, `CANCELADO`) | `200 OK` |
+
+---
+
+## 3. Notas Fiscais & Documentos (`/api/obras/{obraId}/documentos` e `/api/documentos`)
+
+| Método | Endpoint | Descrição | Status |
+|---|---|---|---|
+| `POST` | `/api/obras/{obraId}/documentos/nota-fiscal` | Multipart (`arquivo`): lê NF-e XML/PDF/JPG/PNG, armazena e registra despesa automaticamente no dashboard | `201 Created` |
+| `POST` | `/api/obras/{obraId}/documentos` | Multipart (`arquivo`): armazena documento extra (`CONTRATO`, `BOLETO`, `ORCAMENTO`, `ALVARA`, `ART_RRT`, `RECIBO`) + metadados | `201 Created` |
+| `GET` | `/api/obras/{obraId}/documentos` | Lista documentos armazenados da obra (filtro opcional `tipoDocumento`) | `200 OK` |
+| `POST` | `/api/documentos/{id}/registrar-lancamento` | Confirma e registra despesa para documento em revisão pendente | `200 OK` |
+| `GET` | `/api/documentos/{id}/export` | Baixa o documento convertido em `formato=ORIGINAL\|PDF\|JPG\|JPEG\|PNG` | `200 OK` |
+| `GET` | `/api/obras/{obraId}/documentos/pacote` | Baixa pacote `.zip` com todos os documentos da obra (`formato=PDF\|JPG\|ORIGINAL`) | `200 OK` |
+| `DELETE` | `/api/documentos/{id}` | Exclui documento e arquivo físico | `204 No Content` |
+
+---
+
+## 4. Captura de Voz (`/api/voz`)
+
+| Método | Endpoint | Descrição | Status |
+|---|---|---|---|
+| `POST` | `/api/voz/interpretar` | Interpreta transcrição em português (e executa automaticamente quando `executarAutomaticamente=true`) | `200 OK` |
+
+### Exemplo — `POST /api/voz/interpretar`
 ```json
 {
-  "nome": "Residencial Parque das Flores",
-  "descricao": "Edifício residencial com 12 unidades",
-  "cliente": "Construtora Horizonte Ltda",
-  "endereco": "Av. Paulista, 1200 - São Paulo/SP",
-  "responsavel": "Eng. Carlos Silva",
-  "orcamentoPrevisto": 450000.00,
-  "dataInicio": "2026-01-15",
-  "previsaoFim": "2026-12-20",
-  "status": "EM_ANDAMENTO",
-  "progressoPercentual": 25
+  "transcricao": "Registrar despesa de R$ 1.850,00 de cimento na obra Residencial Parque das Flores pago hoje",
+  "obraIdPadrao": 1,
+  "executarAutomaticamente": true
 }
 ```
 
 ---
 
-## 2. Centros de Custo (`/api/centros-custo`)
+## 5. Relatórios Sanitizados para Clientes (`/api/obras/{obraId}/relatorio-cliente`)
 
 | Método | Endpoint | Descrição | Status |
 |---|---|---|---|
-| `GET` | `/api/centros-custo` | Lista centros de custo (`apenasAtivos=true\|false`) | `200 OK` |
-| `GET` | `/api/centros-custo/{id}` | Busca centro de custo por ID | `200 OK` |
-| `POST` | `/api/centros-custo` | Cria novo centro de custo | `201 Created` |
-| `PUT` | `/api/centros-custo/{id}` | Atualiza nome, descrição ou status ativo | `200 OK` |
-| `DELETE` | `/api/centros-custo/{id}` | Exclui centro de custo (preserva lançamentos) | `204 No Content` |
+| `GET` | `/api/obras/{obraId}/relatorio-cliente` | Pré-visualização JSON sem dados sensíveis (`ocultarValoresAbsolutos`, `incluirCategorias`) | `200 OK` |
+| `GET` | `/api/obras/{obraId}/relatorio-cliente/export` | Exportação direta para cliente em `formato=PDF\|JPG\|PNG\|CSV` | `200 OK` |
 
 ---
 
-## 3. Lançamentos Financeiros (`/api/lancamentos`)
+## 6. Dashboard (`/api/dashboard`)
 
 | Método | Endpoint | Descrição | Status |
 |---|---|---|---|
-| `GET` | `/api/lancamentos` | Lista paginada (`obraId`, `centroCustoId`, `tipo`, `statusPagamento`, `dataInicio`, `dataFim`) | `200 OK` |
-| `GET` | `/api/lancamentos/{id}` | Busca lançamento por ID | `200 OK` |
-| `POST` | `/api/lancamentos` | Registra nova receita ou despesa | `201 Created` |
-| `PUT` | `/api/lancamentos/{id}` | Atualiza lançamento completo | `200 OK` |
-| `PATCH` | `/api/lancamentos/{id}/pagamento` | Atualiza status (`PENDENTE`, `PAGO`, `CANCELADO`) e data de pagamento | `200 OK` |
-| `DELETE` | `/api/lancamentos/{id}` | Exclui lançamento | `204 No Content` |
-
-### Exemplo — `POST /api/lancamentos`
-```json
-{
-  "obraId": 1,
-  "centroCustoId": 1,
-  "descricao": "Compra de 50 sacos de cimento CP-II",
-  "tipo": "DESPESA",
-  "valor": 2450.50,
-  "dataCompetencia": "2026-03-10",
-  "dataPagamento": "2026-03-12",
-  "statusPagamento": "PAGO",
-  "comprovanteUrl": "https://storage.exemplo.com/nf-1042.pdf",
-  "observacoes": "Fornecedor ConstruMais"
-}
-```
+| `GET` | `/api/dashboard/resumo` | Indicadores consolidados, saldos, distribuição por centro de custo, alertas e `fluxoMensal` (receitas x despesas dos últimos 6 meses) | `200 OK` |
 
 ---
 
-## 4. Dashboard (`/api/dashboard`)
+## 7. Usuários (`/api/usuarios`) — somente ADMIN
 
 | Método | Endpoint | Descrição | Status |
 |---|---|---|---|
-| `GET` | `/api/dashboard/resumo` | Indicadores consolidados: obras por status, progresso médio, receitas, despesas, saldos, gastos por centro de custo e alertas | `200 OK` |
+| `GET` | `/api/usuarios` | Lista usuários | `200 OK` |
+| `POST` | `/api/usuarios` | `{ nome, email, senha, perfil }` | `201` / `409` (e-mail em uso) |
+| `PUT` | `/api/usuarios/{id}` | `{ nome, perfil, ativo, novaSenha? }`; mudanças de acesso revogam as sessões do usuário | `200` / `422` (último admin ativo) |
+| `DELETE` | `/api/usuarios/{id}` | Exclui (não permite excluir a si mesmo nem o último admin) | `204` |
 
 ---
 
-## 5. Padrão de Erros
+## 8. Aparência da empresa (`/api/configuracoes/aparencia`)
 
-Todas as respostas de erro (`400`, `404`, `409`, `422`, `500`) seguem o contrato `ApiErrorResponse`:
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| `GET` | `/api/configuracoes/aparencia` | público | `{ nomeEmpresa, corPrimaria, temaPadrao, possuiLogo, logoVersao }` |
+| `PUT` | `/api/configuracoes/aparencia` | ADMIN | `{ nomeEmpresa, corPrimaria: "#RRGGBB", temaPadrao: CLARO\|ESCURO\|SISTEMA }` |
+| `POST` | `/api/configuracoes/aparencia/logo` | ADMIN | Multipart `arquivo` (PNG/JPG/WEBP, até 2 MB, validado pelo conteúdo) |
+| `GET` | `/api/configuracoes/aparencia/logo` | público | Imagem do logo (cache longo; use `?v=logoVersao`) |
+| `DELETE` | `/api/configuracoes/aparencia/logo` | ADMIN | Remove o logo |
 
-```json
-{
-  "timestamp": "2026-11-25T23:55:00Z",
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Erro de validação nos dados enviados.",
-  "path": "/api/obras",
-  "fieldErrors": [
-    {
-      "field": "nome",
-      "message": "O nome da obra é obrigatório."
-    }
-  ]
-}
-```
+---
+
+## 9. Assistente virtual (`/api/chat`)
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `GET` | `/api/chat/status` | `{ iaDisponivel, provedor }` |
+| `GET` | `/api/chat/conversas/atual` | Conversa mais recente do usuário (`204` se não houver) |
+| `POST` | `/api/chat/mensagens` | `{ mensagem, conversaId?, paginaAtual? }` → `{ conversaId, mensagem, iaDisponivel }` |
+| `POST` | `/api/chat/acoes/{id}/confirmar` | Executa **uma única vez** a ação proposta (`409` se já processada, `422` se expirada) |
+| `POST` | `/api/chat/acoes/{id}/cancelar` | Cancela a ação proposta |
+| `DELETE` | `/api/chat/conversas/{id}` | Apaga a conversa (só a própria; outra pessoa recebe `404`) |
+
+A `mensagem` do assistente traz `acoes` (cartões de confirmação com resumo gerado pelo servidor), `acoesCliente` (ex.: `{ tipo: "NAVEGAR", rota: "/obras/3" }`) e `fontes` (seções da documentação usadas).

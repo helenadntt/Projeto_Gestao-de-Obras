@@ -1,0 +1,14 @@
+# Dependências principais (leves e 100% gratuitas)
+requests>=2.32.0
+pypdf>=5.0.0
+openpyxl>=3.1.5
+
+# Opcionais para OCR local em imagens escaneadas (JPG/JPEG/PNG)
+# pytesseract>=0.3.13
+# Pillow>=11.0.0
+
+# Opcionais para captura de voz local / transcrição offline (Etapa 3)
+# SpeechRecognition>=3.14.0
+# faster-whisper>=1.1.0
+# sounddevice>=0.5.1
+# soundfile>=0.13.1

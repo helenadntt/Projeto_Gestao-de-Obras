@@ -1,26 +1,26 @@
-# 🏗️ Gestão de Obras
+# 🏗️ Gestão de Obras (v3.0)
 
-[![CI - Gestão de Obras](https://github.com/helenadntt/Projeto_Gestao-de-Obras/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/helenadntt/Projeto_Gestao-de-Obras/actions/workflows/ci.yml)
+[![CI](https://github.com/helenadntt/Projeto_Gestao-de-Obras/actions/workflows/ci.yml/badge.svg)](https://github.com/helenadntt/Projeto_Gestao-de-Obras/actions/workflows/ci.yml)
 
-Sistema web Full Stack para gerenciamento operacional e controle financeiro de obras de construção civil, desenvolvido como projeto extensionista com foco em Engenharia de Software, APIs RESTful, modelagem relacional e integração entre frontend e backend.
+Sistema Full Stack **Web + Mobile (PWA)** para gestão operacional e financeira de obras de construção civil: login com perfis, leitura automática de notas fiscais, lançamento por voz, relatórios seguros para clientes, identidade visual da empresa (white-label) e assistente virtual com IA que executa tarefas sob confirmação.
 
 ---
 
 ### 🛠️ Tecnologias & Ferramentas
 
-**Frontend**  
+**Frontend & Mobile (PWA)**  
 ![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA_Mobile-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
 
-**Backend**  
+**Backend & Scripts**  
 ![Java](https://img.shields.io/badge/Java_21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_3.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
 ![Flyway](https://img.shields.io/badge/Flyway-CC0202?style=for-the-badge&logo=flyway&logoColor=white)
 ![Swagger](https://img.shields.io/badge/OpenAPI_Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
-![Maven](https://img.shields.io/badge/Apache_Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
+![Python](https://img.shields.io/badge/Python_3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 
 **Banco de Dados & DevOps**  
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
@@ -29,159 +29,156 @@ Sistema web Full Stack para gerenciamento operacional e controle financeiro de o
 
 ---
 
-## 📌 Sobre o Projeto
-
-O **Gestão de Obras** centraliza informações essenciais no acompanhamento de projetos de construção civil, fornecendo controle de prazos, progresso físico e organização financeira estruturada por centros de custo.
-
-Principais pilares arquiteturais aplicados:
-- Separação clara de responsabilidades no backend (`controller`, `service`, `repository`, `domain`, `dto`, `mapper`, `exception`, `config`);
-- API RESTful paginada com filtros dinâmicos via JPA Specifications;
-- Interface web responsiva em Next.js App Router + TypeScript + Tailwind CSS integrada à API;
-- Persistência relacional com integridade garantida no PostgreSQL e versionamento contínuo via **Flyway** (`ddl-auto=validate`);
-- Documentação viva via **Swagger / OpenAPI 3.0**, testes de integração automatizados e CI via GitHub Actions.
-
----
-
 ## 🧩 Funcionalidades
 
-- [x] **Gestão de Obras:** Cadastro, listagem paginada com busca/filtros, edição completa, atualização rápida de status/progresso e exclusão (CRUD completo).
-- [x] **Visão Detalhada da Obra:** Dados cadastrais, cálculo de dias restantes/atraso, controle de andamento, resumo financeiro consolidado e extrato da obra.
-- [x] **Centros de Custo:** Seed inicial automático e CRUD completo para categorização de despesas e receitas.
-- [x] **Gestão Financeira:** Registro de receitas e despesas com controle de competência, pagamento, status (`PENDENTE`, `PAGO`, `CANCELADO`), baixa rápida e filtros combináveis.
-- [x] **Indicadores & Dashboard:** Totalizadores de obras por status, progresso médio, receitas/despesas realizadas e pendentes, saldos, gastos por centro de custo e alertas de atraso/orçamento excedido.
-- [x] **Validação & Tratamento de Exceções:** Bean Validation no backend, contrato padronizado de erros (`GlobalExceptionHandler`) e feedback visual por campo no frontend.
-- [x] **Containers, Seed Demo & CI:** Docker Compose (PostgreSQL + Backend + Frontend), perfil opcional `demo` com dados de exemplo e pipeline GitHub Actions.
-- [ ] **Deploy Contínuo em Nuvem:** Publicação em produção (Vercel + hospedagem backend/PostgreSQL).
+- [x] **Login e perfis de acesso:** autenticação JWT, perfis **Administrador** e **Usuário**, revogação imediata de sessões (troca de senha, desativação), limite de tentativas de login.
+- [x] **Gestão de Obras:** cadastro, busca e filtros, status, progresso físico, prazo e alertas de atraso.
+- [x] **Financeiro & Centros de Custo:** receitas/despesas, baixa de pagamento, filtros combináveis e integridade relacional (`ON DELETE RESTRICT`).
+- [x] **Dashboard:** KPIs, fluxo de caixa mensal, execução do orçamento, despesas por centro de custo e alertas por severidade.
+- [x] **Notas fiscais e documentos:** NF-e XML, PDF, JPG e PNG com extração automática, registro da despesa, deduplicação por chave e exportação em PDF/JPG/PNG/ZIP.
+- [x] **Assistente virtual com IA:** tira dúvidas com base na documentação (RAG), consulta dados autorizados, navega pelo app e **prepara** lançamentos e atualizações que só são executados após confirmação do usuário.
+- [x] **Lançamento por voz:** Web Speech API no app e `scripts/voice_capture.py`.
+- [x] **Relatório para o cliente:** PDF/JPG/PNG/CSV sem dados internos, com o nome, a cor e o logo da empresa.
+- [x] **White-label:** nome, cor principal (paleta gerada com contraste WCAG), logo e tema padrão claro/escuro definidos em Configurações.
+- [x] **Mobile:** PWA instalável com barra inferior, câmera para notas e voz; base Capacitor para as lojas.
+- [x] **Storage plugável:** disco local/volume Docker ou S3-compatível (Cloudflare R2) para hosts com disco efêmero.
 
 ---
 
-## 🏛️ Estrutura do Repositório
+## 🏛️ Arquitetura em uma página
+
+```mermaid
+flowchart LR
+    U["Navegador / PWA"] -->|HTTPS + Bearer JWT| FE["Next.js 15<br/>(App Router, Tailwind)"]
+    FE -->|fetch| API["Spring Boot 3.4<br/>/api"]
+    PY["Scripts Python"] -->|Bearer JWT| API
+    API --> SEC["Security: JWT, perfis,<br/>rate limit, CORS"]
+    API --> SVC["Serviços de negócio"]
+    SVC --> DB[("PostgreSQL 16<br/>Flyway V1..V6")]
+    SVC --> ST["Storage<br/>local | R2/S3"]
+    API --> CHAT["Assistente<br/>(orquestrador + ferramentas)"]
+    CHAT --> KB["Base de conhecimento<br/>Markdown + BM25"]
+    CHAT --> SVC
+    CHAT --> AI["AiChatProvider<br/>(Gemini)"]
+```
+
+Decisões, camadas e o desenho do assistente estão em **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)**.
+
+---
+
+## 📁 Estrutura do repositório
 
 ```text
-Projeto_Gestao-de-Obras/
-├── backend/                     # API RESTful em Spring Boot 3.4 (Java 21)
-│   ├── src/main/java/br/com/gestaoobras/api/
-│   │   ├── config/              # CORS, OpenAPI/Swagger e DemoDataSeeder (@Profile("demo"))
-│   │   ├── controller/          # Endpoints REST (Obras, Centros de Custo, Lançamentos, Dashboard)
-│   │   ├── domain/              # Entidades JPA e Enums
-│   │   ├── dto/                 # Records de entrada/saída com Bean Validation
-│   │   ├── exception/           # Exceções de negócio e GlobalExceptionHandler
-│   │   ├── mapper/              # Conversores Entity <-> DTO
-│   │   ├── repository/          # Repositórios Spring Data JPA e queries agregadas
-│   │   └── service/             # Regras de negócio e cálculos financeiros
-│   ├── src/main/resources/
-│   │   ├── db/migration/        # Migrations Flyway (V1__create_initial_schema.sql)
-│   │   └── application*.yml     # Perfis base, dev e prod
-│   ├── src/test/                # Testes automatizados de integração (MockMvc + H2/Flyway)
-│   ├── Dockerfile               # Build multi-stage JDK 21 -> JRE 21 Alpine
-│   └── pom.xml
-├── frontend/                    # Aplicação Web em Next.js 15 + TypeScript + Tailwind CSS
-│   ├── src/
-│   │   ├── app/                 # Rotas: /, /obras, /obras/[id], /financeiro, /centros-custo
-│   │   ├── components/          # Layout (AppShell), modais de formulário e componentes UI
-│   │   ├── lib/                 # Formatadores BRL, datas e rótulos de status
-│   │   ├── services/            # Cliente HTTP tipado (api.ts)
-│   │   └── types/               # Contratos TypeScript espelhados da API
-│   ├── Dockerfile               # Build standalone Next.js
-│   └── package.json
-├── docs/                        # Documentação técnica do projeto
-│   ├── REQUISITOS.md            # Requisitos funcionais, não funcionais e regras de negócio
-│   ├── DER.md                   # Diagrama de Entidade-Relacionamento e fluxo Flyway
-│   └── API.md                   # Referência rápida dos endpoints REST
-├── .github/workflows/ci.yml     # Pipeline CI (testes backend + lint/build frontend)
-├── docker-compose.yml           # Orquestração PostgreSQL 16 + Backend + Frontend
-├── .env.example                 # Modelo de variáveis de ambiente
-└── README.md
+backend/                         API Spring Boot (Java 21)
+  src/main/java/br/com/gestaoobras/api/
+    ai/                          Fronteira com provedores de IA (AiChatProvider) + cliente Gemini
+    config/                      Clock, OpenAPI, paginação, seed demo, bootstrap do admin, request-id
+    controller/                  REST: obras, financeiro, documentos, voz, relatório, auth, usuários, aparência, chat
+    domain/                      Entidades JPA e enums
+    dto/                         Contratos de entrada/saída (records + Bean Validation)
+    exception/                   Erros de negócio + GlobalExceptionHandler (formato único de erro)
+    mapper/  repository/         Conversores e Spring Data JPA
+    security/                    SecurityConfig, JWT, usuário autenticado, rate limiter
+    service/                     Regras de negócio
+      chat/                      Orquestrador do assistente, persistência, base de conhecimento
+        tools/                   Ferramentas autorizadas da IA (consultas e ações com confirmação)
+      storage/                   FileStorageService: local | S3/R2
+  src/main/resources/
+    db/migration/                V1..V6 (schema, documentos, aparência, usuários, chat)
+    knowledge/                   Documentação usada pelo assistente (RAG)
+frontend/                        Next.js 15 + TypeScript + Tailwind (web e PWA)
+  src/app/(app)/                 Páginas autenticadas: dashboard, obras, financeiro, centros de custo, configurações
+  src/app/login/                 Tela de login
+  src/components/                ui/ (design system), layout/, chat/, charts/, obras/, financeiro/, documentos/...
+  src/hooks/                     useApiQuery (cache + invalidação), useDebounce
+  src/lib/api/                   Cliente HTTP tipado por recurso (token, 401, downloads autenticados)
+  src/lib/theme/                 Paleta da marca e script anti-flash de tema
+  src/providers/                 AuthProvider e ThemeProvider
+scripts/                         Python: NF-e, documentos extras, lote, voz (autenticam na API)
+docs/                            Arquitetura, requisitos, DER, API, scripts, deploy e custos
+.github/workflows/ci.yml         CI: backend (H2 + PostgreSQL), frontend (lint, tipos, audit, build), Python
 ```
 
 ---
 
-## 🚀 Como Executar o Projeto
+## 🚀 Como executar
 
-### Opção 1: Com Docker Compose via WSL (Recomendado — sobe tudo em 1 comando)
-
-Pré-requisito: **WSL 2** (Ubuntu ou outra distro Linux) com **Docker** e **Docker Compose** instalados (seja Docker Engine nativo no WSL ou integração WSL 2 ativada no Docker Desktop).
+### Opção 1 — Docker Compose (sobe tudo)
 
 ```bash
-# 1. Abra o terminal do WSL e verifique/inicie o serviço do Docker (caso use Docker Engine nativo no WSL)
-sudo service docker start
-
-# 2. Acesse a pasta do projeto (se estiver no disco C: do Windows, ou use o caminho onde clonou no WSL)
-cd /mnt/c/Users/SEU_USUARIO/Documents/ProjetoEXT/Projeto_Gestao-de-Obras
-
-# 3. (Opcional) Copie o arquivo de variáveis de ambiente
-cp .env.example .env
-
-# 4. Suba PostgreSQL + Backend + Frontend
+cp .env.example .env      # ajuste ADMIN_EMAIL e ADMIN_PASSWORD
 docker compose up --build
 ```
 
-> **Dicas para WSL 2:**
-> - Para melhor desempenho de build/I/O, recomenda-se clonar o repositório dentro do filesystem nativo do Linux no WSL (ex.: `~/projetos/Projeto_Gestao-de-Obras`) em vez de `/mnt/c/...`.
-> - Caso apareça erro de permissão no socket do Docker (`/var/run/docker.sock`), execute `sudo usermod -aG docker $USER` e reabra o terminal do WSL (ou use `sudo docker compose up --build`).
-> - Para encerrar os containers: `docker compose down` (ou `docker compose down -v` para limpar também o volume do banco).
-> - Por padrão no Docker Compose o perfil `dev,demo` vem ativo, populando automaticamente **4 obras e 12 lançamentos de demonstração** caso o banco esteja vazio. Para iniciar com o banco limpo (apenas os 6 centros de custo padrão), defina `SPRING_PROFILES_ACTIVE=dev` no `.env`.
+- Frontend: `http://localhost:3000` · API: `http://localhost:8080/api` · Swagger: `http://localhost:8080/api/swagger-ui.html`
+- **Primeiro acesso:** entre com `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Se `ADMIN_PASSWORD` ficar vazio, uma senha aleatória é gerada e exibida **uma vez** no log do backend (`docker compose logs backend`).
+- O perfil `dev,demo` popula obras e lançamentos de exemplo em banco vazio.
+- Portas ocupadas? Ajuste `POSTGRES_PORT`, `SERVER_PORT`, `FRONTEND_PORT` e `NEXT_PUBLIC_API_URL` no `.env`.
 
-Endereços após subir (acessíveis normalmente pelo navegador do Windows via `localhost`):
-- **Frontend Web:** `http://localhost:3000`
-- **API Base URL:** `http://localhost:8080/api`
-- **Swagger UI:** `http://localhost:8080/api/swagger-ui.html`
-- **Healthcheck:** `http://localhost:8080/api/actuator/health`
+### Opção 2 — Desenvolvimento local
 
----
-
-### Opção 2: Executando Localmente em Desenvolvimento
-
-#### 1. Banco de dados (PostgreSQL)
-Suba apenas o PostgreSQL via Docker (`docker compose up -d postgres`) ou crie a base `gestao_obras` no seu PostgreSQL local.
-
-#### 2. Backend
 ```bash
+# Banco
+docker compose up -d postgres            # ou um PostgreSQL local com a base gestao_obras
+
+# Backend (o perfil dev já traz um JWT_SECRET exclusivo de desenvolvimento)
 cd backend
+SPRING_PROFILES_ACTIVE=dev,demo ADMIN_PASSWORD=troque-esta-senha ./mvnw spring-boot:run
+# PowerShell: $env:SPRING_PROFILES_ACTIVE="dev,demo"; $env:ADMIN_PASSWORD="troque-esta-senha"; .\mvnw.cmd spring-boot:run
 
-# Windows (com dados de demonstração)
-$env:SPRING_PROFILES_ACTIVE="dev,demo"; .\mvnw.cmd spring-boot:run
-
-# Linux / macOS
-SPRING_PROFILES_ACTIVE=dev,demo ./mvnw spring-boot:run
+# Frontend
+cd frontend && npm install && npm run dev
 ```
 
-#### 3. Frontend
-Em outro terminal:
-```bash
-cd frontend
-npm install
-npm run dev
-```
+### Variáveis de ambiente principais
 
-Acesse `http://localhost:3000`.
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `JWT_SECRET` | **sim em `prod`** | Segredo HS256 com 32+ caracteres (`openssl rand -base64 48`). Sem ele o backend não sobe no perfil `prod`. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | recomendada | Primeiro administrador, criado só quando não há usuários. |
+| `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` | sim em `prod` | Conexão PostgreSQL. |
+| `CORS_ALLOWED_ORIGINS` | sim | Origens do frontend (ex.: `https://app.suaempresa.com.br`). |
+| `STORAGE_TYPE` + `S3_*` | em hosts sem disco persistente | `s3` com Cloudflare R2/AWS S3. |
+| `GEMINI_API_KEY` | não | Habilita OCR de fotos e o assistente com IA. Sem ela, custo zero e assistente em modo documentação. |
+| `NEXT_PUBLIC_API_URL` | sim (no build do front) | URL pública da API. |
+
+Lista completa e comentada: [.env.example](.env.example).
 
 ---
 
-### 🧪 Testes e Validação
+## 🧪 Testes
 
-**Backend** (usa H2 em modo PostgreSQL com Flyway real — não precisa de Docker/Postgres ativo):
 ```bash
-cd backend
-.\mvnw.cmd test   # Windows
-./mvnw test       # Linux / macOS
+cd backend && ./mvnw verify                                   # 111 testes: unitários, WebMvc, repositório, integração, segurança e assistente
+cd frontend && npm run lint && npm run typecheck && npm run build
+python -m unittest discover -s scripts/tests -v               # extratores, voz e autenticação do cliente Python
 ```
 
-**Frontend** (lint + typecheck + build de produção):
-```bash
-cd frontend
-npm run lint
-npm run build
-```
+O CI repete a suíte do backend contra **PostgreSQL 16 real**, audita dependências de produção do frontend e roda os testes Python.
 
 ---
 
-## 📚 Documentação Complementar
+## 🛟 Solução de problemas
 
-- [x] [Levantamento de Requisitos e Regras de Negócio](docs/REQUISITOS.md)
-- [x] [Diagrama de Entidade-Relacionamento (DER) e Fluxo Flyway](docs/DER.md)
-- [x] [Referência Rápida de Endpoints da API](docs/API.md)
-- [x] Documentação interativa **Swagger / OpenAPI** disponível em `/api/swagger-ui.html`
+| Sintoma | Causa provável | Solução |
+|---|---|---|
+| Backend não sobe: `JWT_SECRET ausente ou curto demais` | Perfil `prod` sem segredo | Defina `JWT_SECRET` com 32+ caracteres. |
+| Login funciona mas toda tela volta para o login | `NEXT_PUBLIC_API_URL` ou `CORS_ALLOWED_ORIGINS` divergentes | Confira a URL usada no build do front e a origem exata no CORS (sem barra final). |
+| Uploads somem após novo deploy | Disco efêmero (Render/Railway) | Use `STORAGE_TYPE=s3` com Cloudflare R2. |
+| Assistente diz "modo documentação" | `GEMINI_API_KEY` vazia ou inválida | Configure a chave; sem ela o assistente só cita a documentação. |
+| `429 Muitas tentativas` | Rate limit de login/assistente | Aguarde o tempo indicado em `Retry-After`. |
+| Esqueci a senha do único admin | — | Pare o backend, apague o usuário no banco (`DELETE FROM usuarios WHERE email=...`) e suba com `ADMIN_EMAIL`/`ADMIN_PASSWORD` — o bootstrap só recria o admin quando a tabela fica **vazia**; com outros usuários, peça a outro admin para redefinir. |
+
+---
+
+## 📚 Documentação
+
+- [Arquitetura e decisões técnicas](docs/ARQUITETURA.md)
+- [Requisitos e regras de negócio](docs/REQUISITOS.md)
+- [DER e migrations](docs/DER.md)
+- [Referência da API](docs/API.md) · Swagger em `/api/swagger-ui.html` (desligado em `prod` por padrão)
+- [Scripts Python](docs/SCRIPTS.md)
+- [Deploy, custos e checklist de produção](docs/DEPLOY_CUSTOS.md)
 
 ---
 
@@ -194,4 +191,4 @@ npm run build
 | **Docente Orientador** | Antônio Junio |
 | **Docente Orientador** | Jonas Bernardino |
 
-**Contexto:** Projeto Extensionista + Desenvolvimento Full Stack.
+**Contexto:** Projeto Extensionista + Desenvolvimento Full Stack & Mobile.

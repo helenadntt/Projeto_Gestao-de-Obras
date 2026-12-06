@@ -40,7 +40,16 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
+# ─── Uploads locais & Scripts Python ─────────────────────────
+uploads/
+backend/uploads/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
 # ─── IDEs & OS ───────────────────────────────────────────────
+.claude/
 .idea/
 *.iws
 *.iml

@@ -22,10 +22,14 @@ WORKDIR /app
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 COPY --from=build /app/target/*.jar app.jar
-RUN chown appuser:appgroup app.jar
+# O diretório de uploads precisa existir com o dono certo: um volume novo herda essas permissões.
+RUN mkdir -p /app/uploads && chown -R appuser:appgroup /app
 
 USER appuser
 
 EXPOSE 8080
+
+# Respeita o limite de memória do contêiner (planos de 512 MB em Render/Railway/Fly).
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

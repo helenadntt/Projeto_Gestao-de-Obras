@@ -1,126 +1,93 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  Building2,
-  HardHat,
-  LayoutDashboard,
-  Menu,
-  Tags,
-  Wallet,
-  X,
-} from "lucide-react";
-import { useState } from "react";
+import { Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { VoiceCommandModal } from "@/components/voz/VoiceCommandModal";
+import { MobileNav } from "./MobileNav";
+import { RightPanel, useResumoDashboard } from "./RightPanel";
+import { ShellContext } from "./ShellContext";
+import { Sidebar } from "./Sidebar";
+import { Topbar } from "./Topbar";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/obras", label: "Obras", icon: Building2 },
-  { href: "/financeiro", label: "Financeiro", icon: Wallet },
-  { href: "/centros-custo", label: "Centros de Custo", icon: Tags },
-];
+// O assistente (e seu código) só é baixado quando o usuário o abre pela primeira vez.
+const ChatPanel = dynamic(() => import("@/components/chat/ChatPanel").then((m) => m.ChatPanel), { ssr: false });
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
+const CHAVE_PAINEL = "go-painel-lateral";
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+export function AppShell({ children }: { children: ReactNode }) {
+  const [vozAberta, setVozAberta] = useState(false);
+  const [chatAberto, setChatAberto] = useState(false);
+  const [chatCarregado, setChatCarregado] = useState(false);
+  const [perguntaInicial, setPerguntaInicial] = useState<string | undefined>();
+  const [painelAberto, setPainelAberto] = useState(false);
+  const { data: resumo } = useResumoDashboard();
+
+  // Em telas largas o painel começa aberto (preferência lembrada); nas demais, fechado.
+  useEffect(() => {
+    const salvo = localStorage.getItem(CHAVE_PAINEL);
+    const largo = window.matchMedia("(min-width: 1280px)").matches;
+    setPainelAberto(largo && salvo !== "fechado");
+  }, []);
+
+  const alternarPainel = useCallback(() => {
+    setPainelAberto((v) => {
+      if (window.matchMedia("(min-width: 1280px)").matches) {
+        localStorage.setItem(CHAVE_PAINEL, v ? "fechado" : "aberto");
+      }
+      return !v;
+    });
+  }, []);
+
+  const abrirAssistente = useCallback((pergunta?: string) => {
+    setPerguntaInicial(pergunta);
+    setChatCarregado(true);
+    setChatAberto(true);
+  }, []);
+  const abrirVoz = useCallback(() => setVozAberta(true), []);
+  const shell = useMemo(() => ({ abrirAssistente, abrirVoz }), [abrirAssistente, abrirVoz]);
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex">
-      {/* Sidebar Desktop */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-100 lg:flex">
-        <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white shadow">
-            <HardHat className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-bold tracking-tight text-white">
-              Gestão de Obras
-            </p>
-            <p className="text-[11px] text-slate-400">
-              Operacional & Financeiro
-            </p>
-          </div>
+    <ShellContext.Provider value={shell}>
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-surface focus:px-4 focus:py-2"
+      >
+        Pular para o conteúdo
+      </a>
+      <div className="flex min-h-dvh">
+        <Sidebar onVoz={abrirVoz} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Topbar
+            totalAlertas={resumo?.alertasObras.length ?? 0}
+            painelAberto={painelAberto}
+            onAlternarPainel={alternarPainel}
+          />
+          <main id="conteudo" className="flex-1 px-4 pb-32 pt-6 sm:px-6 lg:px-8 lg:pb-12">
+            <div className="mx-auto max-w-[1400px]">{children}</div>
+          </main>
         </div>
-
-        <nav className="flex-1 space-y-1 p-4">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = isActive(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition ${
-                  active
-                    ? "bg-brand-600 text-white shadow-sm"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-slate-800 p-4 text-xs text-slate-400">
-          <p className="font-medium text-slate-300">Projeto Extensionista</p>
-          <p className="mt-0.5">API REST • Spring Boot + Next.js</p>
-        </div>
-      </aside>
-
-      {/* Mobile Header */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-slate-900 px-4 text-white lg:hidden">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600">
-            <HardHat className="h-4 w-4" />
-          </div>
-          <span className="text-sm font-bold">Gestão de Obras</span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="rounded-lg p-2 text-slate-300 hover:bg-slate-800 hover:text-white"
-          aria-label="Abrir menu"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <RightPanel aberto={painelAberto} onFechar={() => setPainelAberto(false)} />
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="border-b border-slate-800 bg-slate-900 px-4 py-3 lg:hidden">
-          <nav className="space-y-1">
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-              const active = isActive(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
-                    active
-                      ? "bg-brand-600 text-white"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+      <MobileNav onVoz={abrirVoz} />
+
+      {!chatAberto && (
+        <button
+          type="button"
+          onClick={() => abrirAssistente()}
+          className={`fixed bottom-24 right-4 z-40 flex h-14 items-center gap-2 rounded-full bg-slate-900 px-5 text-sm font-semibold text-white shadow-float transition hover:scale-[1.03] dark:bg-brand-600 dark:text-brand-fg lg:bottom-6 lg:right-6 ${painelAberto ? "xl:right-[344px]" : ""}`}
+          aria-label="Abrir assistente virtual"
+        >
+          <Sparkles className="h-5 w-5" aria-hidden />
+          <span className="hidden sm:inline">Assistente</span>
+        </button>
+      )}
+      {chatCarregado && (
+        <ChatPanel aberto={chatAberto} perguntaInicial={perguntaInicial} onFechar={() => setChatAberto(false)} />
       )}
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-x-hidden">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-          {children}
-        </div>
-      </main>
-    </div>
+      <VoiceCommandModal open={vozAberta} onClose={() => setVozAberta(false)} />
+    </ShellContext.Provider>
   );
 }

@@ -1,5 +1,6 @@
 package br.com.gestaoobras.api.controller;
 
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import br.com.gestaoobras.api.domain.enums.StatusPagamento;
 import br.com.gestaoobras.api.domain.enums.TipoLancamento;
 import br.com.gestaoobras.api.dto.lancamento.LancamentoPagamentoUpdateDTO;
@@ -23,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LancamentoFinanceiroController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class LancamentoFinanceiroControllerWebMvcTest {
 
     @Autowired

@@ -8,6 +8,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
@@ -49,6 +50,7 @@ public record LancamentoRequestDTO(
 
         @Schema(example = "https://storage.exemplo.com/comprovantes/nf-1042.pdf")
         @Size(max = 500, message = "A URL do comprovante deve ter no máximo 500 caracteres.")
+        @Pattern(regexp = "^https?://\\S+$", message = "A URL do comprovante deve começar com http:// ou https://.")
         String comprovanteUrl,
 
         @Schema(example = "Nota fiscal 1042 - Fornecedor ConstruMais")

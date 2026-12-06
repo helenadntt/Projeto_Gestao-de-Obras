@@ -62,10 +62,31 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Checagem de tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Auditoria de dependências de produção
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Build de produção
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8080/api
         run: npm run build
+
+  scripts-python:
+    name: Scripts Python (unittest)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Testes dos extratores e da captura de voz
+        run: python -m unittest discover -s scripts/tests -v
 
   backend-postgres:
     name: Backend (testes contra PostgreSQL 16)
