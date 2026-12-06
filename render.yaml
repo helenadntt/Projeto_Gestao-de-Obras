@@ -18,11 +18,9 @@ services:
         value: "10"
       - key: DB_POOL_MIN
         value: "1"
-      - key: DB_URL
+      - key: DATABASE_URL
         sync: false
-      - key: DB_USERNAME
-        sync: false
-      - key: DB_PASSWORD
+      - key: DATABASE_URL_UNPOOLED
         sync: false
       - key: JWT_SECRET
         generateValue: true
